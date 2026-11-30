@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fadhil Photographie — Portfolio Éditorial</title>
+
+  <!-- Google Fonts : Cormorant Garamond (Titres éditoriaux) & Inter (Corps de texte) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Configuration Tailwind personnalisée (Mode sombre par classe, Polices, Couleurs) -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0a0a0a',
+            charcoal: '#141414',
+            ivory: '#f8f7f4',
+            warmwhite: '#ffffff',
+            gold: {
+              400: '#d4af37',
+              500: '#c59b27',
+              600: '#a67f1a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Animations fluides au défilement */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animation d'apparition des cartes de la galerie */
+    @keyframes fadeScaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .gallery-item-animate {
+      animation: fadeScaleIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Empêcher le défilement lorsque la lightbox est ouverte */
+    body.no-scroll {
+      overflow: hidden;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-ivory text-neutral-900 dark:bg-obsidian dark:text-neutral-100 font-sans antialiased transition-colors duration-300 selection:bg-gold-400/30 selection:text-gold-600 dark:selection:text-gold-400"
+>
+  <!-- ===================================================================== -->
+  <!-- 1. BARRE DE NAVIGATION FIXE (STICKY)                                  -->
+  <!-- ===================================================================== -->
+  <header
+    id="navbar"
+    class="fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-ivory/80 dark:bg-obsidian/80 backdrop-blur-md border-b border-neutral-200/70 dark:border-neutral-800/70"
+  >
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Logo -->
+        <a
+          href="#accueil"
+          class="font-serif text-2xl sm:text-3xl font-semibold tracking-[0.18em] uppercase text-neutral-900 dark:text-white flex items-baseline gap-0.5 group"
+        >
+          <span>FADHIL</span>
+          <span class="text-gold-500 dark:text-gold-400 transition-transform duration-300 group-hover:scale-125">.</span>
+        </a>
+
+        <!-- Liens Desktop -->
+        <nav class="hidden md:flex items-center space-x-8" aria-label="Navigation principale">
+          <a
+            href="#galerie"
+            class="text-sm uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+          >
+            Galerie
+          </a>
+          <a
+            href="#services"
+            class="text-sm uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+          >
+            Services
+          </a>
+          <a
+            href="#apropos"
+            class="text-sm uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+          >
+            À propos
+          </a>
+          <a
+            href="#contact"
+            class="text-sm uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+          >
+            Contact
+          </a>
+        </nav>
+
+        <!-- Actions à droite : Switch Thème + Menu Mobile -->
+        <div class="flex items-center gap-3">
+          <!-- Bouton Bascule Mode Sombre / Mode Clair -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Basculer entre le mode sombre et le mode clair"
+            title="Changer d'ambiance (Sombre / Clair)"
+            class="p-2.5 rounded-full border border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:border-gold-500 dark:hover:border-gold-400 hover:text-gold-600 dark:hover:text-gold-400 transition-all duration-300"
+          >
+            <!-- Icône Soleil (affichée en mode sombre) -->
+            <svg
+              id="icon-sun"
+              class="w-4 h-4 hidden dark:block"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <!-- Icône Lune (affichée en mode clair) -->
+            <svg
+              id="icon-moon"
+              class="w-4 h-4 block dark:hidden"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              viewBox="0 0 24 24"
+            >
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <!-- Bouton Menu Burger (Mobile) -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Ouvrir le menu"
+            aria-expanded="false"
+            class="md:hidden p-2.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 hover:border-gold-500 transition-colors"
+          >
+            <svg id="burger-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+            <svg id="close-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Déroulant Mobile -->
+    <div
+      id="mobile-menu"
+      class="hidden md:hidden bg-ivory/95 dark:bg-obsidian/95 backdrop-blur-lg border-b border-neutral-200 dark:border-neutral-800"
+    >
+      <nav class="px-6 py-6 flex flex-col space-y-4">
+        <a
+          href="#galerie"
+          class="mobile-link text-sm uppercase tracking-[0.18em] py-2 text-neutral-700 dark:text-neutral-200 hover:text-gold-500 transition-colors"
+        >
+          Galerie
+        </a>
+        <a
+          href="#services"
+          class="mobile-link text-sm uppercase tracking-[0.18em] py-2 text-neutral-700 dark:text-neutral-200 hover:text-gold-500 transition-colors"
+        >
+          Services
+        </a>
+        <a
+          href="#apropos"
+          class="mobile-link text-sm uppercase tracking-[0.18em] py-2 text-neutral-700 dark:text-neutral-200 hover:text-gold-500 transition-colors"
+        >
+          À propos
+        </a>
+        <a
+          href="#contact"
+          class="mobile-link text-sm uppercase tracking-[0.18em] py-2 text-neutral-700 dark:text-neutral-200 hover:text-gold-500 transition-colors"
+        >
+          Contact
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SECTION HERO PLEIN ÉCRAN                                           -->
+  <!-- ===================================================================== -->
+  <section
+    id="accueil"
+    class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20"
+  >
+    <!-- Image de fond photographique -->
+    <div class="absolute inset-0 z-0">
+      <img
+        src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1920&q=85"
+        alt="Photographe face à un paysage grandiose au crépuscule"
+        class="w-full h-full object-cover object-center scale-105"
+        onerror="this.src='https://placehold.co/1920x1080/141414/d4af37?text=Fadhil+Photographie'"
+      />
+      <!-- Dégradé sombre cinématographique -->
+      <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-obsidian"></div>
+    </div>
+
+    <!-- Contenu central Hero -->
+    <div class="relative z-10 max-w-4xl mx-auto px-6 text-center text-white">
+      <p
+        class="text-xs sm:text-sm uppercase tracking-[0.3em] text-gold-400 mb-6 font-medium"
+      >
+        Fadhil Photographie · Yaoundé &amp; International
+      </p>
+
+      <h1
+        class="font-serif text-4xl sm:text-6xl md:text-7xl font-normal leading-[1.1] tracking-tight mb-6"
+      >
+        Capturer l'instant,<br />
+        <span class="italic font-light text-neutral-200">révéler l'émotion</span>
+      </h1>
+
+      <p
+        class="text-base sm:text-lg text-neutral-300 max-w-2xl mx-auto font-light leading-relaxed mb-10"
+      >
+        Photographie éditoriale, portraits intemporels et récits visuels façonnés par la lumière naturelle.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a
+          href="#galerie"
+          class="w-full sm:w-auto px-8 py-4 rounded-full bg-gold-400 hover:bg-gold-500 text-neutral-950 font-medium text-xs sm:text-sm uppercase tracking-[0.18em] transition-all duration-300 shadow-lg shadow-gold-400/20"
+        >
+          Explorer la galerie
+        </a>
+        <a
+          href="#contact"
+          class="w-full sm:w-auto px-8 py-4 rounded-full border border-white/30 hover:border-gold-400 text-white hover:text-gold-400 font-medium text-xs sm:text-sm uppercase tracking-[0.18em] backdrop-blur-sm transition-all duration-300"
+        >
+          Réserver une séance
+        </a>
+      </div>
+    </div>
+
+    <!-- Indicateur discret de défilement -->
+    <a
+      href="#galerie"
+      aria-label="Défiler vers la galerie"
+      class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-white/60 hover:text-gold-400 transition-colors animate-bounce"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </a>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. GALERIE INTERACTIVE AVEC FILTRES & LIGHTBOX                        -->
+  <!-- ===================================================================== -->
+  <section id="galerie" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <!-- En-tête de section -->
+    <div class="text-center max-w-2xl mx-auto mb-14 reveal">
+      <span class="text-xs uppercase tracking-[0.28em] text-gold-600 dark:text-gold-400 font-medium">
+        Portfolio Sélectionné
+      </span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-normal mt-3 mb-4 text-neutral-900 dark:text-white">
+        Galerie Photographique
+      </h2>
+      <p class="text-neutral-600 dark:text-neutral-400 text-sm sm:text-base font-light">
+        Cliquez sur une photographie pour l'ouvrir en plein écran et découvrir ses réglages de prise de vue.
+      </p>
+    </div>
+
+    <!-- Boutons de Filtre -->
+    <div
+      id="gallery-filters"
+      class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12 reveal"
+      role="tablist"
+      aria-label="Filtrer les photographies par catégorie"
+    >
+      <button
+        type="button"
+        data-filter="Tous"
+        class="filter-btn active px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border"
+      >
+        Tous
+      </button>
+      <button
+        type="button"
+        data-filter="Portraits"
+        class="filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border"
+      >
+        Portraits
+      </button>
+      <button
+        type="button"
+        data-filter="Paysages"
+        class="filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border"
+      >
+        Paysages
+      </button>
+      <button
+        type="button"
+        data-filter="Street"
+        class="filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border"
+      >
+        Street
+      </button>
+      <button
+        type="button"
+        data-filter="Événementiel"
+        class="filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border"
+      >
+        Événementiel
+      </button>
+    </div>
+
+    <!-- Grille Masonry Responsive -->
+    <div
+      id="gallery-grid"
+      class="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6"
+    >
+      <!-- Les 12 photos sont injectées dynamiquement via JavaScript -->
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. SECTION SERVICES / PRESTATIONS                                     -->
+  <!-- ===================================================================== -->
+  <section
+    id="services"
+    class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-neutral-100/80 dark:bg-charcoal/70 border-y border-neutral-200 dark:border-neutral-800/80"
+  >
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+        <span class="text-xs uppercase tracking-[0.28em] text-gold-600 dark:text-gold-400 font-medium">
+          Prestations Sur Mesure
+        </span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-normal mt-3 mb-4 text-neutral-900 dark:text-white">
+          Services &amp; Accompagnement
+        </h2>
+        <p class="text-neutral-600 dark:text-neutral-400 text-sm sm:text-base font-light">
+          Chaque projet bénéficie d'une direction artistique soignée, de la préparation jusqu'aux retouches haute définition.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Carte 1 : Portrait & Studio -->
+        <article
+          class="reveal flex flex-col justify-between p-8 sm:p-10 rounded-2xl bg-warmwhite dark:bg-obsidian border border-neutral-200 dark:border-neutral-800 hover:border-gold-500/60 dark:hover:border-gold-400/50 transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/40"
+        >
+          <div>
+            <div
+              class="w-12 h-12 rounded-xl bg-gold-400/10 text-gold-600 dark:text-gold-400 flex items-center justify-center mb-6"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-medium text-neutral-900 dark:text-white mb-3">
+              Portrait &amp; Studio
+            </h3>
+            <p class="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed mb-6">
+              Séances individuelles, portraits corporate, books d'artistes ou éditoriaux mode. Travail précis sur la lumière naturelle ou studio pour sublimer votre personnalité.
+            </p>
+            <ul class="space-y-2 text-xs text-neutral-500 dark:text-neutral-400 mb-8">
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Direction de pose &amp; stylisme
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> 15 à 30 clichés retouchés HD
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Galerie privée en ligne
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="selectServiceAndScroll('Portrait & Studio')"
+            class="w-full py-3.5 px-6 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-gold-500 dark:hover:border-gold-400 hover:bg-gold-400 hover:text-neutral-950 text-xs uppercase tracking-[0.16em] font-medium transition-all duration-300"
+          >
+            Demander un devis
+          </button>
+        </article>
+
+        <!-- Carte 2 : Événementiel & Mariage -->
+        <article
+          class="reveal flex flex-col justify-between p-8 sm:p-10 rounded-2xl bg-warmwhite dark:bg-obsidian border border-gold-500/40 dark:border-gold-400/40 hover:border-gold-500 dark:hover:border-gold-400 transition-all duration-300 shadow-md relative"
+        >
+          <span
+            class="absolute top-6 right-6 text-[10px] uppercase tracking-[0.18em] px-3 py-1 rounded-full bg-gold-400/15 text-gold-600 dark:text-gold-400 font-medium"
+          >
+            Populaire
+          </span>
+          <div>
+            <div
+              class="w-12 h-12 rounded-xl bg-gold-400/10 text-gold-600 dark:text-gold-400 flex items-center justify-center mb-6"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-medium text-neutral-900 dark:text-white mb-3">
+              Événementiel &amp; Mariage
+            </h3>
+            <p class="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed mb-6">
+              Reportage discret et authentique de vos mariages, cérémonies traditionnelles, galas et conférences. Chaque regard et chaque instant fort capturé avec sensibilité.
+            </p>
+            <ul class="space-y-2 text-xs text-neutral-500 dark:text-neutral-400 mb-8">
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Couverture demi-journée ou journée complète
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Aperçu express livré sous 48h
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Album photo fine-art en option
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="selectServiceAndScroll('Événementiel & Mariage')"
+            class="w-full py-3.5 px-6 rounded-xl bg-gold-400 hover:bg-gold-500 text-neutral-950 text-xs uppercase tracking-[0.16em] font-medium transition-all duration-300 shadow-md shadow-gold-400/20"
+          >
+            Demander un devis
+          </button>
+        </article>
+
+        <!-- Carte 3 : Marque & Commercial -->
+        <article
+          class="reveal flex flex-col justify-between p-8 sm:p-10 rounded-2xl bg-warmwhite dark:bg-obsidian border border-neutral-200 dark:border-neutral-800 hover:border-gold-500/60 dark:hover:border-gold-400/50 transition-all duration-300 shadow-sm hover:shadow-xl hover:shadow-black/5 dark:hover:shadow-black/40"
+        >
+          <div>
+            <div
+              class="w-12 h-12 rounded-xl bg-gold-400/10 text-gold-600 dark:text-gold-400 flex items-center justify-center mb-6"
+            >
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-medium text-neutral-900 dark:text-white mb-3">
+              Marque &amp; Commercial
+            </h3>
+            <p class="text-neutral-600 dark:text-neutral-400 text-sm leading-relaxed mb-6">
+              Campagnes publicitaires, lookbooks, photographie culinaire, architecture et produits. Des visuels percutants pensés pour élever votre identité de marque.
+            </p>
+            <ul class="space-y-2 text-xs text-neutral-500 dark:text-neutral-400 mb-8">
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Moodboard &amp; direction créative
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Formats optimisés web &amp; print
+              </li>
+              <li class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span> Cession de droits commerciaux incluse
+              </li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="selectServiceAndScroll('Marque & Commercial')"
+            class="w-full py-3.5 px-6 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-gold-500 dark:hover:border-gold-400 hover:bg-gold-400 hover:text-neutral-950 text-xs uppercase tracking-[0.16em] font-medium transition-all duration-300"
+          >
+            Demander un devis
+          </button>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. SECTION À PROPOS                                                   -->
+  <!-- ===================================================================== -->
+  <section id="apropos" class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <!-- Portrait du photographe -->
+      <div class="lg:col-span-5 reveal">
+        <div class="relative group">
+          <div
+            class="absolute -inset-3 rounded-2xl border border-gold-400/30 translate-x-2 translate-y-2 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1 pointer-events-none"
+          ></div>
+          <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-neutral-200 dark:bg-neutral-900">
+            <img
+              src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=1000&q=85"
+              alt="Fadhil, photographe avec son appareil photo"
+              class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+              onerror="this.src='https://placehold.co/800x1000/1a1a1a/d4af37?text=Fadhil+Portrait'"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Texte de présentation & chiffres clés -->
+      <div class="lg:col-span-7 reveal">
+        <span class="text-xs uppercase tracking-[0.28em] text-gold-600 dark:text-gold-400 font-medium">
+          L'Œil derrière l'objectif
+        </span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-normal mt-3 mb-6 text-neutral-900 dark:text-white leading-tight">
+          Une approche sensible, entre ombre et lumière.
+        </h2>
+
+        <div class="space-y-4 text-neutral-600 dark:text-neutral-400 text-sm sm:text-base leading-relaxed font-light mb-10">
+          <p>
+            Basé à Yaoundé et mobile à travers tout le Cameroun et l'international, je suis <strong class="text-neutral-900 dark:text-neutral-200 font-medium">Fadhil</strong>, photographe passionné par les récits humains, les contrastes subtils et les instants suspendus.
+          </p>
+          <p>
+            Ma démarche artistique repose sur la simplicité et l'authenticité : prendre le temps d'observer, laisser la lumière naturelle sculpter les visages et composer des images intemporelles qui traversent les années sans perdre leur émotion.
+          </p>
+        </div>
+
+        <!-- 3 Chiffres Clés -->
+        <div class="grid grid-cols-3 gap-4 sm:gap-8 pt-8 border-t border-neutral-200 dark:border-neutral-800">
+          <div>
+            <p class="font-serif text-3xl sm:text-4xl font-semibold text-gold-600 dark:text-gold-400">6+</p>
+            <p class="text-xs uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400 mt-1">
+              Années d'expérience
+            </p>
+          </div>
+          <div>
+            <p class="font-serif text-3xl sm:text-4xl font-semibold text-gold-600 dark:text-gold-400">240+</p>
+            <p class="text-xs uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400 mt-1">
+              Projets réalisés
+            </p>
+          </div>
+          <div>
+            <p class="font-serif text-3xl sm:text-4xl font-semibold text-gold-600 dark:text-gold-400">100%</p>
+            <p class="text-xs uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400 mt-1">
+              Passion &amp; exigence
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. SECTION CONTACT & FORMULAIRE INTERACTIF                            -->
+  <!-- ===================================================================== -->
+  <section
+    id="contact"
+    class="py-24 sm:py-32 px-4 sm:px-6 lg:px-8 bg-neutral-100/80 dark:bg-charcoal/70 border-t border-neutral-200 dark:border-neutral-800/80"
+  >
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+        <!-- Informations de contact -->
+        <div class="lg:col-span-5 reveal">
+          <span class="text-xs uppercase tracking-[0.28em] text-gold-600 dark:text-gold-400 font-medium">
+            Parlons de votre projet
+          </span>
+          <h2 class="font-serif text-4xl sm:text-5xl font-normal mt-3 mb-6 text-neutral-900 dark:text-white">
+            Entrons en contact
+          </h2>
+          <p class="text-neutral-600 dark:text-neutral-400 text-sm sm:text-base font-light leading-relaxed mb-10">
+            Une idée de shooting, un mariage à immortaliser ou une campagne pour votre marque ? Écrivez-moi et je vous répondrai sous 24 heures.
+          </p>
+
+          <div class="space-y-6 text-sm">
+            <!-- Localisation -->
+            <div class="flex items-start gap-4">
+              <div class="p-3 rounded-xl bg-gold-400/10 text-gold-600 dark:text-gold-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400">Studio &amp; Base</p>
+                <p class="text-neutral-900 dark:text-neutral-100 font-medium mt-0.5">Yaoundé, Cameroun</p>
+              </div>
+            </div>
+
+            <!-- Email avec bouton copier -->
+            <div class="flex items-start gap-4">
+              <div class="p-3 rounded-xl bg-gold-400/10 text-gold-600 dark:text-gold-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-xs uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400">Email</p>
+                <div class="flex items-center gap-2 mt-0.5">
+                  <a
+                    href="mailto:contact@fadhilphoto.cm"
+                    class="text-neutral-900 dark:text-neutral-100 font-medium hover:text-gold-500 transition-colors"
+                  >
+                    contact@fadhilphoto.cm
+                  </a>
+                  <button
+                    type="button"
+                    onclick="copyEmail('contact@fadhilphoto.cm')"
+                    title="Copier l'adresse email"
+                    class="text-xs px-2 py-0.5 rounded-md border border-neutral-300 dark:border-neutral-700 text-neutral-500 hover:text-gold-500 hover:border-gold-400 transition-colors"
+                  >
+                    Copier
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Réseaux Sociaux -->
+            <div class="pt-4">
+              <p class="text-xs uppercase tracking-[0.15em] text-neutral-500 dark:text-neutral-400 mb-3">
+                Réseaux &amp; Messagerie
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-gold-500 dark:hover:border-gold-400 text-neutral-700 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 text-xs uppercase tracking-[0.14em] transition-colors"
+                >
+                  Instagram
+                </a>
+                <a
+                  href="https://wa.me/237600000000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:border-gold-500 dark:hover:border-gold-400 text-neutral-700 dark:text-neutral-300 hover:text-gold-600 dark:hover:text-gold-400 text-xs uppercase tracking-[0.14em] transition-colors"
+                >
+                  WhatsApp
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulaire de contact -->
+        <div class="lg:col-span-7 reveal">
+          <form
+            id="contact-form"
+            novalidate
+            class="p-6 sm:p-10 rounded-2xl bg-warmwhite dark:bg-obsidian border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-6"
+          >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <!-- Nom -->
+              <div>
+                <label
+                  for="name"
+                  class="block text-xs uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-400 mb-2"
+                >
+                  Nom complet *
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  required
+                  placeholder="Ex. Aminata Nguema"
+                  class="w-full px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-charcoal border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:border-gold-500 dark:focus:border-gold-400 transition-colors"
+                />
+              </div>
+
+              <!-- Email -->
+              <div>
+                <label
+                  for="email"
+                  class="block text-xs uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-400 mb-2"
+                >
+                  Adresse email *
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder="vous@exemple.com"
+                  class="w-full px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-charcoal border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:border-gold-500 dark:focus:border-gold-400 transition-colors"
+                />
+              </div>
+            </div>
+
+            <!-- Type de séance -->
+            <div>
+              <label
+                for="service-type"
+                class="block text-xs uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-400 mb-2"
+              >
+                Type de séance / projet *
+              </label>
+              <select
+                id="service-type"
+                name="service-type"
+                required
+                class="w-full px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-charcoal border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white text-sm focus:outline-none focus:border-gold-500 dark:focus:border-gold-400 transition-colors"
+              >
+                <option value="">Sélectionnez une prestation...</option>
+                <option value="Portrait & Studio">Portrait &amp; Studio</option>
+                <option value="Événementiel & Mariage">Événementiel &amp; Mariage</option>
+                <option value="Marque & Commercial">Marque &amp; Commercial</option>
+                <option value="Autre projet">Autre projet sur mesure</option>
+              </select>
+            </div>
+
+            <!-- Message -->
+            <div>
+              <label
+                for="message"
+                class="block text-xs uppercase tracking-[0.15em] text-neutral-600 dark:text-neutral-400 mb-2"
+              >
+                Votre message *
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Parlez-moi de la date souhaitée, du lieu et de l'ambiance que vous imaginez..."
+                class="w-full px-4 py-3.5 rounded-xl bg-neutral-50 dark:bg-charcoal border border-neutral-300 dark:border-neutral-800 text-neutral-900 dark:text-white placeholder-neutral-400 text-sm focus:outline-none focus:border-gold-500 dark:focus:border-gold-400 transition-colors resize-none"
+              ></textarea>
+            </div>
+
+            <!-- Message d'erreur de validation inline -->
+            <p id="form-error" class="hidden text-xs text-red-500 font-medium"></p>
+
+            <!-- Bouton d'envoi -->
+            <button
+              type="submit"
+              class="w-full py-4 px-8 rounded-xl bg-gold-400 hover:bg-gold-500 text-neutral-950 font-medium text-xs sm:text-sm uppercase tracking-[0.18em] transition-all duration-300 shadow-lg shadow-gold-400/20"
+            >
+              Envoyer ma demande
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. FOOTER MINIMALISTE                                                 -->
+  <!-- ===================================================================== -->
+  <footer class="py-10 px-4 sm:px-6 lg:px-8 border-t border-neutral-200 dark:border-neutral-800/80 bg-ivory dark:bg-obsidian">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400">
+      <p>&copy; 2026 Fadhil Photographie. Tous droits réservés.</p>
+      <a
+        href="#accueil"
+        class="inline-flex items-center gap-2 uppercase tracking-[0.15em] hover:text-gold-600 dark:hover:text-gold-400 transition-colors"
+      >
+        <span>Retour en haut</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- VISIONNEUSE PLEIN ÉCRAN (LIGHTBOX)                                    -->
+  <!-- ===================================================================== -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/95 backdrop-blur-md p-4 sm:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Visionneuse photographique plein écran"
+  >
+    <!-- Bouton Fermer -->
+    <button
+      id="lightbox-close"
+      type="button"
+      aria-label="Fermer la visionneuse"
+      class="absolute top-5 right-5 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <!-- Bouton Précédent -->
+    <button
+      id="lightbox-prev"
+      type="button"
+      aria-label="Photo précédente"
+      class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 hover:bg-gold-400 hover:text-neutral-950 text-white transition-all"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+    </button>
+
+    <!-- Contenu Image + Métadonnées EXIF -->
+    <div class="relative max-w-5xl w-full flex flex-col items-center justify-center">
+      <img
+        id="lightbox-img"
+        src=""
+        alt=""
+        class="max-h-[75vh] w-auto max-w-full rounded-xl object-contain shadow-2xl select-none"
+      />
+      <div class="mt-5 text-center text-white px-4">
+        <p id="lightbox-category" class="text-[11px] uppercase tracking-[0.25em] text-gold-400 mb-1"></p>
+        <h3 id="lightbox-title" class="font-serif text-2xl sm:text-3xl font-normal"></h3>
+        <div
+          id="lightbox-exif"
+          class="mt-2 inline-flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-400 font-mono bg-white/5 border border-white/10 px-4 py-1.5 rounded-full"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Bouton Suivant -->
+    <button
+      id="lightbox-next"
+      type="button"
+      aria-label="Photo suivante"
+      class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 hover:bg-gold-400 hover:text-neutral-950 text-white transition-all"
+    >
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NOTIFICATION TOAST ÉLÉGANTE (Sans alert())                            -->
+  <!-- ===================================================================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-6 right-6 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-500 max-w-sm"
+  >
+    <div
+      class="flex items-start gap-3 px-5 py-4 rounded-2xl bg-neutral-900 dark:bg-warmwhite text-white dark:text-neutral-900 shadow-2xl border border-gold-400/40"
+    >
+      <span class="mt-0.5 text-gold-400 dark:text-gold-600">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </span>
+      <div>
+        <p id="toast-title" class="text-sm font-medium"></p>
+        <p id="toast-message" class="text-xs opacity-80 mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIQUE JAVASCRIPT INTERACTIVE                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DONNÉES DE LA GALERIE (12 Photographies haute qualité + EXIF simulés)
+    // =========================================================================
+    const photos = [
+      // --- PORTRAITS ---
+      {
+        id: 1,
+        title: 'Lumière d\'Atelier',
+        category: 'Portraits',
+        src: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=1000&q=85',
+        exif: '85mm · f/1.8 · 1/400s · ISO 100',
+      },
+      {
+        id: 2,
+        title: 'Regard Franc',
+        category: 'Portraits',
+        src: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1000&q=85',
+        exif: '50mm · f/1.4 · 1/800s · ISO 100',
+      },
+      {
+        id: 3,
+        title: 'Éclat Doré',
+        category: 'Portraits',
+        src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=85',
+        exif: '85mm · f/2.0 · 1/500s · ISO 200',
+      },
+
+      // --- PAYSAGES ---
+      {
+        id: 4,
+        title: 'Brume Matinale',
+        category: 'Paysages',
+        src: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=85',
+        exif: '24mm · f/8.0 · 1/125s · ISO 100',
+      },
+      {
+        id: 5,
+        title: 'Miroir de la Vallée',
+        category: 'Paysages',
+        src: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85',
+        exif: '35mm · f/9.0 · 1/250s · ISO 100',
+      },
+      {
+        id: 6,
+        title: 'Horizon d\'Ambre',
+        category: 'Paysages',
+        src: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85',
+        exif: '28mm · f/7.1 · 1/320s · ISO 160',
+      },
+
+      // --- STREET ---
+      {
+        id: 7,
+        title: 'Néons & Silhouette',
+        category: 'Street',
+        src: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1000&q=85',
+        exif: '35mm · f/1.8 · 1/160s · ISO 1600',
+      },
+      {
+        id: 8,
+        title: 'Géométrie Urbaine',
+        category: 'Street',
+        src: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1000&q=85',
+        exif: '50mm · f/4.0 · 1/500s · ISO 400',
+      },
+      {
+        id: 9,
+        title: 'Crépuscule sur l\'Avenue',
+        category: 'Street',
+        src: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1000&q=85',
+        exif: '28mm · f/2.0 · 1/100s · ISO 800',
+      },
+
+      // --- ÉVÉNEMENTIEL ---
+      {
+        id: 10,
+        title: 'Promesse au Soleil Couchant',
+        category: 'Événementiel',
+        src: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85',
+        exif: '85mm · f/1.8 · 1/640s · ISO 200',
+      },
+      {
+        id: 11,
+        title: 'Soirée de Gala',
+        category: 'Événementiel',
+        src: 'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1000&q=85',
+        exif: '35mm · f/2.2 · 1/200s · ISO 1250',
+      },
+      {
+        id: 12,
+        title: 'Ferveur en Scène',
+        category: 'Événementiel',
+        src: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1000&q=85',
+        exif: '70mm · f/2.8 · 1/320s · ISO 2000',
+      },
+    ];
+
+    // État courant de la galerie et de la lightbox
+    let currentFilter = 'Tous';
+    let filteredPhotos = [...photos];
+    let currentLightboxIndex = 0;
+
+    // =========================================================================
+    // 2. GESTION DU MODE SOMBRE / MODE CLAIR
+    // =========================================================================
+    const htmlEl = document.documentElement;
+    const themeToggleBtn = document.getElementById('theme-toggle');
+
+    function initTheme() {
+      try {
+        const savedTheme = localStorage.getItem('fadhil-theme');
+        if (savedTheme === 'light') {
+          htmlEl.classList.remove('dark');
+        } else {
+          // Mode sombre par défaut
+          htmlEl.classList.add('dark');
+        }
+      } catch (err) {
+        htmlEl.classList.add('dark');
+      }
+    }
+
+    themeToggleBtn.addEventListener('click', () => {
+      const isDark = htmlEl.classList.toggle('dark');
+      try {
+        localStorage.setItem('fadhil-theme', isDark ? 'dark' : 'light');
+      } catch (err) {
+        // Ignorer si le stockage local est restreint
+      }
+      showToast(
+        isDark ? 'Mode Sombre activé' : 'Mode Clair activé',
+        isDark ? 'Ambiance galerie cinématographique.' : 'Ambiance éditoriale lumineuse.'
+      );
+    });
+
+    // =========================================================================
+    // 3. MENU MOBILE RESPONSIVE
+    // =========================================================================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const burgerIcon = document.getElementById('burger-icon');
+    const closeIcon = document.getElementById('close-icon');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    function toggleMobileMenu(forceClose = false) {
+      const isHidden = forceClose ? false : mobileMenu.classList.contains('hidden');
+      if (isHidden) {
+        mobileMenu.classList.remove('hidden');
+        burgerIcon.classList.add('hidden');
+        closeIcon.classList.remove('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'true');
+      } else {
+        mobileMenu.classList.add('hidden');
+        burgerIcon.classList.remove('hidden');
+        closeIcon.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    mobileMenuBtn.addEventListener('click', () => toggleMobileMenu());
+    mobileLinks.forEach((link) => {
+      link.addEventListener('click', () => toggleMobileMenu(true));
+    });
+
+    // =========================================================================
+    // 4. RENDU ET FILTRAGE DE LA GALERIE
+    // =========================================================================
+    const galleryGrid = document.getElementById('gallery-grid');
+    const filterButtons = document.querySelectorAll('.filter-btn');
+
+    function updateFilterButtonStyles() {
+      filterButtons.forEach((btn) => {
+        const isActive = btn.dataset.filter === currentFilter;
+        if (isActive) {
+          btn.className =
+            'filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border bg-gold-400 border-gold-400 text-neutral-950 font-medium shadow-md shadow-gold-400/20';
+        } else {
+          btn.className =
+            'filter-btn px-5 py-2.5 rounded-full text-xs sm:text-sm uppercase tracking-[0.14em] transition-all duration-300 border border-neutral-300 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-gold-500 dark:hover:border-gold-400 hover:text-gold-600 dark:hover:text-gold-400';
+        }
+      });
+    }
+
+    function renderGallery(category) {
+      currentFilter = category;
+      filteredPhotos =
+        category === 'Tous' ? [...photos] : photos.filter((p) => p.category === category);
+
+      updateFilterButtonStyles();
+      galleryGrid.innerHTML = '';
+
+      filteredPhotos.forEach((photo, index) => {
+        const figure = document.createElement('figure');
+        figure.className =
+          'gallery-item-animate break-inside-avoid relative group overflow-hidden rounded-2xl cursor-pointer bg-neutral-200 dark:bg-neutral-900 shadow-sm hover:shadow-xl transition-shadow duration-500';
+        figure.style.animationDelay = `${index * 45}ms`;
+        figure.setAttribute('tabindex', '0');
+        figure.setAttribute('role', 'button');
+        figure.setAttribute('aria-label', `Ouvrir ${photo.title} (${photo.category})`);
+
+        figure.innerHTML = `
+          <img
+            src="${photo.src}"
+            alt="${photo.title} — ${photo.category}"
+            loading="lazy"
+            class="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            onerror="this.src='https://placehold.co/800x1000/181818/d4af37?text=${encodeURIComponent(photo.title)}'"
+          />
+          <figcaption
+            class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity duration-400 flex flex-col justify-end p-6"
+          >
+            <span class="text-[11px] uppercase tracking-[0.22em] text-gold-400 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+              ${photo.category}
+            </span>
+            <h3 class="font-serif text-2xl text-white mt-1 translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75">
+              ${photo.title}
+            </h3>
+          </figcaption>
+        `;
+
+        // Ouverture de la lightbox au clic ou à la touche Entrée
+        figure.addEventListener('click', () => openLightbox(index));
+        figure.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openLightbox(index);
+          }
+        });
+
+        galleryGrid.appendChild(figure);
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => renderGallery(btn.dataset.filter));
+    });
+
+    // =========================================================================
+    // 5. VISIONNEUSE PLEIN ÉCRAN (LIGHTBOX + CLAVIER + SWIPE MOBILE)
+    // =========================================================================
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxCategory = document.getElementById('lightbox-category');
+    const lightboxExif = document.getElementById('lightbox-exif');
+    const lightboxCloseBtn = document.getElementById('lightbox-close');
+    const lightboxPrevBtn = document.getElementById('lightbox-prev');
+    const lightboxNextBtn = document.getElementById('lightbox-next');
+
+    function updateLightboxContent() {
+      const photo = filteredPhotos[currentLightboxIndex];
+      if (!photo) return;
+      lightboxImg.src = photo.src;
+      lightboxImg.alt = photo.title;
+      lightboxTitle.textContent = photo.title;
+      lightboxCategory.textContent = `${photo.category} · ${currentLightboxIndex + 1} / ${filteredPhotos.length}`;
+      lightboxExif.textContent = photo.exif;
+    }
+
+    function openLightbox(index) {
+      currentLightboxIndex = index;
+      updateLightboxContent();
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      document.body.classList.add('no-scroll');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      document.body.classList.remove('no-scroll');
+    }
+
+    function showPrevPhoto() {
+      currentLightboxIndex =
+        (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    function showNextPhoto() {
+      currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
+      updateLightboxContent();
+    }
+
+    lightboxCloseBtn.addEventListener('click', closeLightbox);
+    lightboxPrevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPrevPhoto();
+    });
+    lightboxNextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showNextPhoto();
+    });
+
+    // Fermer en cliquant sur l'arrière-plan sombre
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    // Navigation au clavier (Échap, Flèche Gauche, Flèche Droite)
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showPrevPhoto();
+      if (e.key === 'ArrowRight') showNextPhoto();
+    });
+
+    // Support des gestes tactiles (Swipe gauche/droite sur mobile)
+    let touchStartX = 0;
+    lightbox.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      },
+      { passive: true }
+    );
+    lightbox.addEventListener(
+      'touchend',
+      (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const deltaX = touchEndX - touchStartX;
+        if (Math.abs(deltaX) > 50) {
+          if (deltaX > 0) showPrevPhoto();
+          else showNextPhoto();
+        }
+      },
+      { passive: true }
+    );
+
+    // =========================================================================
+    // 6. PRÉ-REMPLISSAGE DU FORMULAIRE DEPUIS LES CARTES DE SERVICES
+    // =========================================================================
+    function selectServiceAndScroll(serviceName) {
+      const selectEl = document.getElementById('service-type');
+      const contactSection = document.getElementById('contact');
+      if (selectEl) {
+        selectEl.value = serviceName;
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth' });
+      }
+      showToast('Prestation sélectionnée', `"${serviceName}" a été pré-rempli dans le formulaire.`);
+    }
+
+    // =========================================================================
+    // 7. VALIDATION DU FORMULAIRE DE CONTACT & COPIE EMAIL
+    // =========================================================================
+    const contactForm = document.getElementById('contact-form');
+    const formError = document.getElementById('form-error');
+
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formError.classList.add('hidden');
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const serviceType = document.getElementById('service-type').value;
+      const message = document.getElementById('message').value.trim();
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!name || !email || !serviceType || !message) {
+        formError.textContent = 'Veuillez renseigner tous les champs obligatoires.';
+        formError.classList.remove('hidden');
+        return;
+      }
+
+      if (!emailRegex.test(email)) {
+        formError.textContent = 'Veuillez saisir une adresse email valide.';
+        formError.classList.remove('hidden');
+        return;
+      }
+
+      // Réinitialisation et confirmation élégante
+      contactForm.reset();
+      showToast(
+        'Message envoyé avec succès !',
+        `Merci ${name}, Fadhil vous répondra sous 24h concernant "${serviceType}".`
+      );
+    });
+
+    function copyEmail(emailText) {
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = emailText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast('Email copié', `${emailText} a été copié dans le presse-papiers.`);
+      } catch (err) {
+        showToast('Email', emailText);
+      }
+    }
+
+    // =========================================================================
+    // 8. SYSTÈME DE NOTIFICATION TOAST
+    // =========================================================================
+    let toastTimeout;
+    function showToast(title, message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+
+      toast.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 4200);
+    }
+
+    // =========================================================================
+    // 9. ANIMATIONS AU DÉFILEMENT (INTERSECTION OBSERVER)
+    // =========================================================================
+    function initScrollReveal() {
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        reveals.forEach((el) => observer.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('visible'));
+      }
+    }
+
+    // Initialisation globale au chargement de la page
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      renderGallery('Tous');
+      initScrollReveal();
+    });
+  </script>
+</body>
+</html>
