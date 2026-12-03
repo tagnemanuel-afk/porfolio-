@@ -1,0 +1,156 @@
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, Sun, Moon, MessageCircle } from 'lucide-react';
+import { STUDIO_INFO } from '../data/plans';
+
+const NAV_LINKS = [
+  { href: '#galerie', label: 'Galerie' },
+  { href: '#plans', label: 'Plans & Tarifs' },
+  { href: '#apropos', label: 'À propos' },
+  { href: '#contact', label: 'Réserver' },
+];
+
+export default function Navbar({ isDark, toggleTheme }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
+        scrolled
+          ? 'bg-[#FAF7F2]/92 dark:bg-[#0E0D0C]/92 backdrop-blur-md border-b border-[#141210]/10 dark:border-[#FAF7F2]/10 py-3'
+          : 'bg-transparent py-5'
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+        {/* Brand + Real KidSmiles Logo */}
+        <a href="#accueil" className="flex items-center gap-3 group">
+          <div className="w-10 h-10 rounded-full bg-white p-1 shadow-sm border border-[#141210]/10 overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              src="/Kidsmile_photography.png"
+              alt="KidSmiles Photography Logo"
+              className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+          <div className="flex flex-col">
+            <span
+              className={`font-serif text-xl sm:text-2xl font-semibold tracking-wide transition-colors ${
+                scrolled ? 'text-[#141210] dark:text-[#FAF7F2]' : 'text-white'
+              }`}
+            >
+              Araine <span className="italic font-normal text-[#D92B2B]">Photography</span>
+            </span>
+            <span
+              className={`font-mono text-[10px] uppercase tracking-[0.26em] -mt-0.5 transition-colors ${
+                scrolled ? 'text-[#5C554E] dark:text-neutral-400' : 'text-white/75'
+              }`}
+            >
+              KidSmiles Studio
+            </span>
+          </div>
+        </a>
+
+        {/* Desktop Links */}
+        <nav className="hidden md:flex items-center gap-8" aria-label="Navigation principale">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`editorial-link text-xs uppercase tracking-[0.2em] font-medium transition-colors ${
+                scrolled
+                  ? 'text-[#141210] dark:text-[#FAF7F2] hover:text-[#D92B2B]'
+                  : 'text-white/90 hover:text-white'
+              }`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Actions */}
+        <div className="flex items-center gap-2.5">
+          <a
+            href={`https://wa.me/${STUDIO_INFO.whatsappNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16697A] hover:bg-[#125563] text-white text-xs font-medium tracking-wide transition-colors"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">{STUDIO_INFO.whatsappDisplay}</span>
+            <span className="lg:hidden">WhatsApp</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Changer de thème"
+            className={`p-2.5 rounded-full border transition-colors ${
+              scrolled
+                ? 'border-[#141210]/15 dark:border-[#FAF7F2]/20 text-[#141210] dark:text-[#FAF7F2] hover:border-[#D92B2B]'
+                : 'border-white/25 text-white hover:border-white'
+            }`}
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            className={`md:hidden p-2.5 rounded-full border transition-colors ${
+              scrolled
+                ? 'border-[#141210]/15 dark:border-[#FAF7F2]/20 text-[#141210] dark:text-[#FAF7F2]'
+                : 'border-white/25 text-white'
+            }`}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Fluid Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="md:hidden overflow-hidden bg-[#FAF7F2] dark:bg-[#0E0D0C] border-b border-[#141210]/10 dark:border-[#FAF7F2]/10"
+          >
+            <nav className="px-6 py-6 flex flex-col space-y-4">
+              {NAV_LINKS.map((link, i) => (
+                <motion.a
+                  key={link.href}
+                  href={link.href}
+                  initial={{ x: -16, opacity: 0 }}
+                  animate={{ x: 0, opacity: 1 }}
+                  transition={{ delay: i * 0.05 }}
+                  onClick={() => setMobileOpen(false)}
+                  className="font-serif text-2xl text-[#141210] dark:text-[#FAF7F2] hover:text-[#D92B2B] transition-colors"
+                >
+                  {link.label}
+                </motion.a>
+              ))}
+              <a
+                href={`https://wa.me/${STUDIO_INFO.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#16697A] text-white text-xs uppercase tracking-[0.16em] font-semibold mt-2"
+              >
+                <MessageCircle className="w-4 h-4" />
+                WhatsApp {STUDIO_INFO.whatsappDisplay}
+              </a>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
