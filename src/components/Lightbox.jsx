@@ -1,141 +1,224 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, ChevronLeft, ChevronRight, Camera } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, Camera, Info } from 'lucide-react';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 export default function Lightbox({ photo, photos, onClose, onNavigate }) {
-  const touchStartX = useRef(0);
+  const [direction, setDirection] = useState(0);
+  const [showInfo, setShowInfo] = useState(true);
+  const closeRef = useRef(null);
+  const stripRef = useRef(null);
+  const lastFocused = useRef(null);
 
   const currentIndex = photo ? photos.findIndex((p) => p.id === photo.id) : -1;
+  const total = photos.length;
 
+  const go = useCallback(
+    (step) => {
+      if (currentIndex === -1 || total < 2) return;
+      setDirection(step);
+      onNavigate(photos[(currentIndex + step + total) % total]);
+    },
+    [currentIndex, total, photos, onNavigate]
+  );
+
+  // Verrouillage du scroll, clavier, restauration du focus
   useEffect(() => {
-    if (!photo) return;
+    if (!photo) return undefined;
+    lastFocused.current = document.activeElement;
     document.body.classList.add('no-scroll');
+    closeRef.current?.focus({ preventScroll: true });
 
-    const handleKey = (e) => {
-      if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowRight' && currentIndex !== -1) {
-        onNavigate(photos[(currentIndex + 1) % photos.length]);
-      }
-      if (e.key === 'ArrowLeft' && currentIndex !== -1) {
-        onNavigate(photos[(currentIndex - 1 + photos.length) % photos.length]);
-      }
-    };
-
-    window.addEventListener('keydown', handleKey);
     return () => {
       document.body.classList.remove('no-scroll');
-      window.removeEventListener('keydown', handleKey);
+      lastFocused.current?.focus?.({ preventScroll: true });
     };
-  }, [photo, currentIndex, photos, onClose, onNavigate]);
+    // Exécuté à l'ouverture / fermeture seulement
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Boolean(photo)]);
 
-  const handleTouchStart = (e) => {
-    touchStartX.current = e.changedTouches[0].screenX;
-  };
+  useEffect(() => {
+    if (!photo) return undefined;
+    const handleKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key.toLowerCase() === 'i') setShowInfo((v) => !v);
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [photo, go, onClose]);
 
-  const handleTouchEnd = (e) => {
-    if (!photo || currentIndex === -1) return;
-    const diff = e.changedTouches[0].screenX - touchStartX.current;
-    if (Math.abs(diff) > 45) {
-      if (diff < 0) {
-        onNavigate(photos[(currentIndex + 1) % photos.length]);
-      } else {
-        onNavigate(photos[(currentIndex - 1 + photos.length) % photos.length]);
-      }
-    }
+  // Précharge les images voisines + centre la miniature active
+  useEffect(() => {
+    if (currentIndex === -1) return;
+    [1, -1].forEach((step) => {
+      const next = photos[(currentIndex + step + total) % total];
+      if (next) new Image().src = next.src;
+    });
+    const thumb = stripRef.current?.querySelector(`[data-index="${currentIndex}"]`);
+    thumb?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, [currentIndex, photos, total]);
+
+  const handleDragEnd = (_, info) => {
+    if (info.offset.x < -60 || info.velocity.x < -400) go(1);
+    else if (info.offset.x > 60 || info.velocity.x > 400) go(-1);
   };
 
   return (
     <AnimatePresence>
       {photo && (
         <motion.div
-          key="lightbox-backdrop"
+          key="lightbox"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          onClick={onClose}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E0D0C]/95 backdrop-blur-xl p-4 sm:p-8"
+          className="fixed inset-0 z-[60] flex flex-col bg-[#0E0D0C]/97 backdrop-blur-xl text-white"
           role="dialog"
           aria-modal="true"
-          aria-label={photo.title}
+          aria-label={`Visionneuse : ${photo.title}`}
         >
-          {/* Close Button */}
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fermer la visionneuse"
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 p-3 rounded-full bg-white/10 hover:bg-[#D92B2B] text-white transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
-          {/* Prev Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onNavigate(photos[(currentIndex - 1 + photos.length) % photos.length]);
-            }}
-            aria-label="Photo précédente"
-            className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 hover:bg-[#D92B2B] text-white transition-colors"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-
-          {/* Image & EXIF Content */}
-          <motion.div
-            key={photo.id}
-            initial={{ opacity: 0, scale: 0.96, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-5xl w-full flex flex-col items-center text-center"
-          >
-            <img
-              src={photo.src}
-              alt={photo.title}
-              className="max-h-[70vh] w-auto max-w-full rounded-xl object-contain shadow-2xl select-none"
-            />
-
-            <div className="mt-5 text-white max-w-xl px-4">
-              <div className="flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#E09F3E] mb-1">
-                <span>{photo.category}</span>
-                <span className="text-white/40">·</span>
-                <span className="text-white/70">
-                  {currentIndex + 1} / {photos.length}
-                </span>
-              </div>
-              <h3 className="font-serif text-2xl sm:text-3xl font-normal">{photo.title}</h3>
-              <p className="text-xs sm:text-sm text-white/75 font-light mt-1">{photo.desc}</p>
-
-              <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 font-mono text-[11px] text-white/80">
-                <Camera className="w-3.5 h-3.5 text-[#E09F3E]" />
-                <span>{photo.camera}</span>
-                <span className="text-white/30">|</span>
-                <span>{photo.lens}</span>
-                <span className="text-white/30">|</span>
-                <span className="text-[#E09F3E]">
-                  {photo.aperture} · {photo.shutter} · ISO {photo.iso}
-                </span>
-              </div>
+          {/* Barre supérieure */}
+          <div className="relative z-20 flex items-center justify-between px-4 sm:px-6 py-4">
+            <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/70">
+              <span className="text-white">{String(currentIndex + 1).padStart(2, '0')}</span>
+              <span className="mx-1.5 text-white/30">/</span>
+              {String(total).padStart(2, '0')}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowInfo((v) => !v)}
+                aria-pressed={showInfo}
+                aria-label="Afficher les informations de la photo"
+                className={`p-2.5 rounded-full transition-colors ${showInfo ? 'bg-white/15' : 'bg-white/5'} hover:bg-white/25`}
+              >
+                <Info className="w-4 h-4" />
+              </button>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer la visionneuse"
+                className="p-2.5 rounded-full bg-white/10 hover:bg-[#D92B2B] transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Next Button */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onNavigate(photos[(currentIndex + 1) % photos.length]);
-            }}
-            aria-label="Photo suivante"
-            className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 hover:bg-[#D92B2B] text-white transition-colors"
+          {/* Scène principale : clic sur le fond = fermer */}
+          <div className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-20" onClick={onClose}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                go(-1);
+              }}
+              aria-label="Photo précédente"
+              className="hidden sm:flex absolute left-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 items-center justify-center rounded-full border border-white/15 hover:bg-white hover:text-[#141210] transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+
+            <AnimatePresence initial={false} custom={direction} mode="popLayout">
+              <motion.img
+                key={photo.id}
+                src={photo.src}
+                alt={photo.title}
+                width={photo.width}
+                height={photo.height}
+                custom={direction}
+                variants={{
+                  enter: (d) => ({ opacity: 0, x: d * 60, scale: 0.98 }),
+                  center: { opacity: 1, x: 0, scale: 1 },
+                  exit: (d) => ({ opacity: 0, x: d * -60, scale: 0.98 }),
+                }}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.45, ease: EASE }}
+                drag={total > 1 ? 'x' : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.6}
+                onDragEnd={handleDragEnd}
+                onClick={(e) => e.stopPropagation()}
+                draggable={false}
+                className="max-h-full max-w-full w-auto h-auto object-contain rounded-md shadow-2xl select-none cursor-grab active:cursor-grabbing touch-pan-y"
+              />
+            </AnimatePresence>
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                go(1);
+              }}
+              aria-label="Photo suivante"
+              className="hidden sm:flex absolute right-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 items-center justify-center rounded-full border border-white/15 hover:bg-white hover:text-[#141210] transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Légende + EXIF */}
+          <AnimatePresence initial={false}>
+            {showInfo && (
+              <motion.div
+                key={`info-${photo.id}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.3, ease: EASE }}
+                className="relative z-10 text-center px-5 pt-4"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#E09F3E] mb-1">{photo.category}</p>
+                <h3 className="font-serif text-2xl sm:text-3xl font-normal leading-tight">{photo.title}</h3>
+                <p className="text-xs sm:text-sm text-white/70 font-light mt-1 max-w-xl mx-auto">{photo.desc}</p>
+                <div className="mt-3 hidden sm:inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 font-mono text-[11px] text-white/75">
+                  <Camera className="w-3.5 h-3.5 text-[#E09F3E]" />
+                  <span>{photo.camera}</span>
+                  <span className="text-white/30">|</span>
+                  <span>{photo.lens}</span>
+                  <span className="text-white/30">|</span>
+                  <span className="text-[#E09F3E]">
+                    {photo.aperture} · {photo.shutter} · ISO {photo.iso}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Pellicule de miniatures */}
+          <div
+            ref={stripRef}
+            className="relative z-10 flex gap-2 overflow-x-auto px-4 sm:px-6 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            aria-label="Miniatures"
           >
-            <ChevronRight className="w-6 h-6" />
-          </button>
+            {photos.map((p, i) => {
+              const active = i === currentIndex;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  data-index={i}
+                  onClick={() => {
+                    setDirection(i > currentIndex ? 1 : -1);
+                    onNavigate(p);
+                  }}
+                  aria-label={`Voir ${p.title}`}
+                  aria-current={active ? 'true' : undefined}
+                  className={`relative shrink-0 h-14 sm:h-16 aspect-[3/4] rounded overflow-hidden transition-all duration-300 ${
+                    active ? 'opacity-100 ring-2 ring-[#E09F3E] ring-offset-2 ring-offset-[#0E0D0C]' : 'opacity-40 hover:opacity-80'
+                  } ${i === 0 ? 'ml-auto' : ''} ${i === photos.length - 1 ? 'mr-auto' : ''}`}
+                >
+                  <img src={p.src} alt="" loading="lazy" className="w-full h-full object-cover" />
+                </button>
+              );
+            })}
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

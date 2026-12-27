@@ -24,38 +24,49 @@ export default function Contact({ selectedPlan }) {
     }
   }, [selectedPlan]);
 
+  const buildSummary = () =>
+    [
+      'Réservation Araine Photography (KidSmiles)',
+      '',
+      `Nom : ${form.name.trim() || 'Non précisé'}`,
+      `Téléphone : ${form.phone.trim() || 'Non précisé'}`,
+      `Email : ${form.email.trim() || 'Non précisé'}`,
+      `Plan : ${form.plan || 'Séance photo'}`,
+      '',
+      form.message.trim() || 'Demande de renseignements',
+    ].join('\n');
+
+  const validate = () => {
+    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.plan || !form.message.trim()) {
+      return 'Veuillez remplir tous les champs obligatoires (*).';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      return 'Veuillez saisir une adresse email valide.';
+    }
+    return '';
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    setError('');
+    const problem = validate();
+    setError(problem);
+    if (problem) return;
 
-    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.plan || !form.message.trim()) {
-      setError('Veuillez remplir tous les champs obligatoires (*).');
-      return;
-    }
-
-    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim());
-    if (!emailOk) {
-      setError('Veuillez saisir une adresse email valide.');
-      return;
-    }
-
+    const subject = encodeURIComponent(`Demande de séance — ${form.plan}`);
+    const body = encodeURIComponent(buildSummary());
+    window.location.href = `mailto:${STUDIO_INFO.email}?subject=${subject}&body=${body}`;
     setSubmitted(true);
-    setForm({ name: '', phone: '', email: '', plan: '', message: '' });
   };
 
   const handleWhatsAppSend = () => {
-    const text = `*Réservation Araine Photography (KidSmiles)*%0A%0A*Nom :* ${encodeURIComponent(
-      form.name || 'Client'
-    )}%0A*Téléphone :* ${encodeURIComponent(form.phone || 'Non précisé')}%0A*Plan :* ${encodeURIComponent(
-      form.plan || 'Séance Photo'
-    )}%0A*Message :*%0A${encodeURIComponent(form.message || 'Demande de renseignements')}`;
-    window.open(`https://wa.me/${STUDIO_INFO.whatsappNumber}?text=${text}`, '_blank');
+    const text = encodeURIComponent(buildSummary());
+    window.open(`https://wa.me/${STUDIO_INFO.whatsappNumber}?text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
     <section
       id="contact"
-      className="py-24 sm:py-32 px-5 sm:px-8 bg-[#F1ECE3]/75 dark:bg-[#181614]/60 border-t border-[#141210]/10 dark:border-[#FAF7F2]/10"
+      className="scroll-mt-16 py-24 sm:py-32 px-5 sm:px-8 bg-[#F1ECE3]/75 dark:bg-[#181614]/60 border-t border-[#141210]/10 dark:border-[#FAF7F2]/10"
     >
       <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
         {/* Left Info */}
@@ -67,7 +78,7 @@ export default function Contact({ selectedPlan }) {
           className="lg:col-span-5"
         >
           <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#D92B2B] font-medium block mb-3">
-            Contact &amp; Réservation
+            04 — Contact &amp; Réservation
           </span>
           <h2 className="font-serif text-4xl sm:text-5xl font-normal text-[#141210] dark:text-[#FAF7F2] mb-6">
             Parlons de votre <span className="italic font-light text-[#16697A] dark:text-[#E09F3E]">séance</span>
@@ -133,7 +144,14 @@ export default function Contact({ selectedPlan }) {
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C554E] dark:text-neutral-400">
                   Instagram
                 </p>
-                <p className="font-medium text-[#141210] dark:text-white mt-0.5">{STUDIO_INFO.instagram}</p>
+                <a
+                  href={`https://www.instagram.com/${STUDIO_INFO.instagram.replace('@', '')}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#141210] dark:text-white hover:text-[#D92B2B] transition-colors mt-0.5 block"
+                >
+                  {STUDIO_INFO.instagram}
+                </a>
               </div>
             </div>
           </div>
@@ -230,7 +248,11 @@ export default function Contact({ selectedPlan }) {
               />
             </div>
 
-            {error && <p className="text-xs text-[#D92B2B] font-medium">{error}</p>}
+            {error && (
+              <p role="alert" className="text-xs text-[#D92B2B] font-medium">
+                {error}
+              </p>
+            )}
 
             <AnimatePresence>
               {submitted && (
@@ -241,7 +263,7 @@ export default function Contact({ selectedPlan }) {
                   className="flex items-center gap-3 p-4 rounded-xl bg-[#16697A]/10 text-[#16697A] dark:text-[#E09F3E] text-xs font-medium"
                 >
                   <CheckCircle2 className="w-5 h-5 shrink-0" />
-                  <span>Merci ! Votre demande a bien été enregistrée. Nous vous répondrons sous 24 heures.</span>
+                  <span>Votre messagerie s’est ouverte avec la demande pré-remplie : il ne reste qu’à cliquer sur « Envoyer ». Rien ne s’est ouvert ? Utilisez le bouton WhatsApp.</span>
                 </motion.div>
               )}
             </AnimatePresence>
@@ -253,7 +275,7 @@ export default function Contact({ selectedPlan }) {
                 className="flex-1 py-4 px-6 rounded-xl bg-[#D92B2B] hover:bg-[#b92222] text-white text-xs uppercase tracking-[0.18em] font-semibold transition-colors inline-flex items-center justify-center gap-2"
               >
                 <Send className="w-4 h-4" />
-                <span>Envoyer la demande</span>
+                <span>Envoyer par email</span>
               </motion.button>
 
               <motion.button

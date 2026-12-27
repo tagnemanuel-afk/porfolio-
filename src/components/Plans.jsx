@@ -6,7 +6,7 @@ export default function Plans({ onSelectPlan }) {
   return (
     <section
       id="plans"
-      className="py-24 sm:py-32 px-5 sm:px-8 bg-[#F1ECE3]/75 dark:bg-[#181614]/60 border-y border-[#141210]/10 dark:border-[#FAF7F2]/10"
+      className="scroll-mt-16 py-24 sm:py-32 px-5 sm:px-8 bg-[#F1ECE3]/75 dark:bg-[#181614]/60 border-y border-[#141210]/10 dark:border-[#FAF7F2]/10"
     >
       <div className="max-w-7xl mx-auto">
         <motion.div
@@ -17,7 +17,7 @@ export default function Plans({ onSelectPlan }) {
           className="text-center max-w-2xl mx-auto mb-16"
         >
           <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#D92B2B] font-medium block mb-3">
-            Plans &amp; Tarifs
+            03 — Plans &amp; Tarifs
           </span>
           <h2 className="font-serif text-4xl sm:text-5xl font-normal text-[#141210] dark:text-[#FAF7F2] mb-4">
             Choisissez Votre <span className="italic font-light text-[#16697A] dark:text-[#E09F3E]">Séance</span>

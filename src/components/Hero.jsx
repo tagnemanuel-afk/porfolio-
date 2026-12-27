@@ -39,6 +39,7 @@ export default function Hero() {
           animate={{ scale: 1.03, clipPath: 'inset(0% 0% 0% 0%)' }}
           transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
           src="/images/WhatsApp%20Image%202026-11-30%20at%2007.05.14.jpeg"
+          fetchPriority="high"
           alt="Araine Photography — Portrait d'Art & Parures Traditionnelles"
           className="w-full h-full object-cover object-center brightness-[0.45] contrast-[1.06]"
         />
@@ -134,6 +135,25 @@ export default function Hero() {
           </div>
         </motion.div>
       </motion.div>
+
+      {/* Indicateur de défilement */}
+      <motion.a
+        href="#galerie"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.4, duration: 0.6 }}
+        aria-label="Faire défiler vers la galerie"
+        className="hidden sm:flex absolute bottom-8 right-8 z-10 flex-col items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-white/60 hover:text-white transition-colors [writing-mode:vertical-rl]"
+      >
+        Défiler
+        <span className="relative block w-px h-14 bg-white/20 overflow-hidden">
+          <motion.span
+            className="absolute inset-x-0 top-0 h-1/2 bg-white"
+            animate={{ y: ['-100%', '200%'] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </span>
+      </motion.a>
     </section>
   );
 }

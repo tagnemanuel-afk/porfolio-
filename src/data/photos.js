@@ -8,9 +8,11 @@ export const CATEGORIES = [
   { id: 'Noir & Blanc', label: 'Noir & Blanc', accent: '#141210' },
 ];
 
+import { IMAGE_SIZES } from './imageSizes';
+
 const img = (filename) => `/images/${encodeURIComponent(filename)}`;
 
-export const PHOTOS = [
+const RAW_PHOTOS = [
   // =========================================================================
   // TOP 12 SIGNATURE IMAGES (Ordonnées par rythme visuel & diversité)
   // =========================================================================
@@ -36,7 +38,7 @@ export const PHOTOS = [
     title: 'Les Premiers Pas de la Vie',
     category: 'Naissance & Bébés',
     tags: ['Naissance & Bébés', 'Famille & Couple'],
-    src: img('WhatsApp Image 2026-12-01 at 06.56.26 (5).jpeg'),
+    src: img('WhatsApp Image 2026-12-01 at 06.56.26 (6).jpeg'),
     desc: 'Les petits pieds du nouveau-né délicatement entourés par les mains des parents.',
     camera: 'Sony A7 IV',
     lens: '50mm f/1.2 GM',
@@ -66,7 +68,7 @@ export const PHOTOS = [
     title: 'Papa & Bébé — Complicité',
     category: 'Famille & Couple',
     tags: ['Famille & Couple', 'Naissance & Bébés', 'Noir & Blanc'],
-    src: img('WhatsApp Image 2026-12-01 at 06.56.26 (6).jpeg'),
+    src: img('WhatsApp Image 2026-12-01 at 06.56.26 (7).jpeg'),
     desc: 'Moment de fierté et de tendresse entre un père et son bébé en noir et blanc.',
     camera: 'Sony A7 IV',
     lens: '50mm f/1.2 GM',
@@ -344,7 +346,7 @@ export const PHOTOS = [
     title: 'Regard Malicieux',
     category: 'Kids Smiles',
     tags: ['Kids Smiles', 'Noir & Blanc'],
-    src: img('WhatsApp Image 2026-12-01 at 06.56.26 (7).jpeg'),
+    src: img('WhatsApp Image 2026-12-01 at 06.56.27.jpeg'),
     desc: "Portrait d'enfant en noir et blanc, expression naturelle pleine de charme.",
     camera: 'Sony A7 IV',
     lens: '85mm f/1.4 GM',
@@ -569,7 +571,7 @@ export const PHOTOS = [
     title: 'Sourire en Couleurs',
     category: 'Kids Smiles',
     tags: ['Kids Smiles', 'Portraits Studio'],
-    src: img('WhatsApp Image 2026-12-01 at 06.56.27.jpeg'),
+    src: img('WhatsApp Image 2026-12-01 at 06.56.26 (5).jpeg'),
     desc: 'Portrait lumineux et spontané en studio.',
     camera: 'Sony A7 IV',
     lens: '85mm f/1.4',
@@ -762,3 +764,10 @@ export const PHOTOS = [
     iso: '100',
   },
 ];
+
+// Ajoute les dimensions réelles (width / height) à chaque photo
+export const PHOTOS = RAW_PHOTOS.map((photo) => {
+  const file = decodeURIComponent(photo.src.replace('/images/', ''));
+  const [width, height] = IMAGE_SIZES[file] ?? [1066, 1600];
+  return { ...photo, width, height };
+});

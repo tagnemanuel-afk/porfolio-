@@ -12,7 +12,7 @@ export default function About() {
   const imgY = useTransform(scrollYProgress, [0, 1], [-24, 24]);
 
   return (
-    <section id="apropos" ref={sectionRef} className="py-24 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto">
+    <section id="apropos" ref={sectionRef} className="scroll-mt-16 py-24 sm:py-32 px-5 sm:px-8 max-w-7xl mx-auto">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
         {/* Editorial Portrait with Parallax */}
         <div className="lg:col-span-5">
@@ -42,7 +42,7 @@ export default function About() {
           className="lg:col-span-7"
         >
           <span className="font-mono text-xs uppercase tracking-[0.28em] text-[#D92B2B] font-medium block mb-3">
-            Derrière l’objectif
+            À propos — Derrière l’objectif
           </span>
           <h2 className="font-serif text-4xl sm:text-5xl font-normal text-[#141210] dark:text-[#FAF7F2] leading-[1.1] mb-6">
             {STUDIO_INFO.photographer}, <br />

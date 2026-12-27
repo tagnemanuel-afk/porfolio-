@@ -16,6 +16,21 @@
   --color-ochre: #E09F3E;
   --color-obsidian: #0E0D0C;
   --color-charcoal: #181614;
+
+  --animate-marquee: marquee 38s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
+}
+
+.group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
+  html { scroll-behavior: auto; }
 }
 
 @layer base {
@@ -25,6 +40,15 @@
 
   body.no-scroll {
     overflow: hidden;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid #D92B2B;
+    outline-offset: 3px;
   }
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Preloader from './components/Preloader';
 import CustomCursor from './components/CustomCursor';
@@ -6,6 +6,8 @@ import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Gallery from './components/Gallery';
 import Plans from './components/Plans';
+import Marquee from './components/Marquee';
+import Process from './components/Process';
 import About from './components/About';
 import Contact from './components/Contact';
 import Lightbox from './components/Lightbox';
@@ -43,6 +45,13 @@ export default function App() {
     });
   };
 
+  const openPhoto = useCallback((photo, list) => setLightboxState({ photo, list }), []);
+  const closeLightbox = useCallback(() => setLightboxState({ photo: null, list: [] }), []);
+  const navigateLightbox = useCallback(
+    (nextPhoto) => setLightboxState((prev) => ({ ...prev, photo: nextPhoto })),
+    []
+  );
+
   const handleSelectPlan = (planName) => {
     setSelectedPlan(planName);
     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
@@ -58,10 +67,12 @@ export default function App() {
 
         <main>
           <Hero />
+          <Marquee />
           <Gallery
             onHoverImage={setCursorLabel}
-            onSelectPhoto={(photo, list) => setLightboxState({ photo, list })}
+            onSelectPhoto={openPhoto}
           />
+          <Process />
           <Plans onSelectPlan={handleSelectPlan} />
           <About />
           <Contact selectedPlan={selectedPlan} />
@@ -82,8 +93,8 @@ export default function App() {
         <Lightbox
           photo={lightboxState.photo}
           photos={lightboxState.list}
-          onClose={() => setLightboxState({ photo: null, list: [] })}
-          onNavigate={(nextPhoto) => setLightboxState((prev) => ({ ...prev, photo: nextPhoto }))}
+          onClose={closeLightbox}
+          onNavigate={navigateLightbox}
         />
 
         <BackToTop />

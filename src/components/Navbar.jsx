@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { Menu, X, Sun, Moon, MessageCircle } from 'lucide-react';
 import { STUDIO_INFO } from '../data/plans';
 
 const NAV_LINKS = [
   { href: '#galerie', label: 'Galerie' },
-  { href: '#plans', label: 'Plans & Tarifs' },
+  { href: '#seance', label: 'La séance' },
+  { href: '#plans', label: 'Tarifs' },
   { href: '#apropos', label: 'À propos' },
   { href: '#contact', label: 'Réserver' },
 ];
@@ -13,17 +14,45 @@ const NAV_LINKS = [
 export default function Navbar({ isDark, toggleTheme }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState('');
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Met en évidence la section visible à l'écran
+  useEffect(() => {
+    const sections = NAV_LINKS.map((l) => document.querySelector(l.href)).filter(Boolean);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(`#${entry.target.id}`);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    sections.forEach((s) => observer.observe(s));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const onKey = (e) => e.key === 'Escape' && setMobileOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
+  const solid = scrolled || mobileOpen;
+
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-        scrolled
+        solid
           ? 'bg-[#FAF7F2]/92 dark:bg-[#0E0D0C]/92 backdrop-blur-md border-b border-[#141210]/10 dark:border-[#FAF7F2]/10 py-3'
           : 'bg-transparent py-5'
       }`}
@@ -40,15 +69,15 @@ export default function Navbar({ isDark, toggleTheme }) {
           </div>
           <div className="flex flex-col">
             <span
-              className={`font-serif text-xl sm:text-2xl font-semibold tracking-wide transition-colors ${
-                scrolled ? 'text-[#141210] dark:text-[#FAF7F2]' : 'text-white'
+              className={`font-serif text-xl sm:text-2xl font-semibold tracking-wide whitespace-nowrap transition-colors ${
+                solid ? 'text-[#141210] dark:text-[#FAF7F2]' : 'text-white'
               }`}
             >
               Araine <span className="italic font-normal text-[#D92B2B]">Photography</span>
             </span>
             <span
               className={`font-mono text-[10px] uppercase tracking-[0.26em] -mt-0.5 transition-colors ${
-                scrolled ? 'text-[#5C554E] dark:text-neutral-400' : 'text-white/75'
+                solid ? 'text-[#5C554E] dark:text-neutral-400' : 'text-white/75'
               }`}
             >
               KidSmiles Studio
@@ -57,20 +86,33 @@ export default function Navbar({ isDark, toggleTheme }) {
         </a>
 
         {/* Desktop Links */}
-        <nav className="hidden md:flex items-center gap-8" aria-label="Navigation principale">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className={`editorial-link text-xs uppercase tracking-[0.2em] font-medium transition-colors ${
-                scrolled
-                  ? 'text-[#141210] dark:text-[#FAF7F2] hover:text-[#D92B2B]'
-                  : 'text-white/90 hover:text-white'
-              }`}
-            >
-              {link.label}
-            </a>
-          ))}
+        <nav className="hidden lg:flex items-center gap-7 xl:gap-9" aria-label="Navigation principale">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeId === link.href;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'true' : undefined}
+                className={`relative py-1 text-xs uppercase tracking-[0.2em] font-medium transition-colors ${
+                  solid
+                    ? isActive
+                      ? 'text-[#D92B2B]'
+                      : 'text-[#141210] dark:text-[#FAF7F2] hover:text-[#D92B2B]'
+                    : 'text-white/90 hover:text-white'
+                }`}
+              >
+                {link.label}
+                {isActive && solid && (
+                  <motion.span
+                    layoutId="navActive"
+                    transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                    className="absolute left-0 right-0 -bottom-1 h-[1.5px] bg-[#D92B2B]"
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Actions */}
@@ -82,8 +124,8 @@ export default function Navbar({ isDark, toggleTheme }) {
             className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#16697A] hover:bg-[#125563] text-white text-xs font-medium tracking-wide transition-colors"
           >
             <MessageCircle className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">{STUDIO_INFO.whatsappDisplay}</span>
-            <span className="lg:hidden">WhatsApp</span>
+            <span className="hidden xl:inline">{STUDIO_INFO.whatsappDisplay}</span>
+            <span className="xl:hidden">WhatsApp</span>
           </a>
 
           <button
@@ -91,7 +133,7 @@ export default function Navbar({ isDark, toggleTheme }) {
             onClick={toggleTheme}
             aria-label="Changer de thème"
             className={`p-2.5 rounded-full border transition-colors ${
-              scrolled
+              solid
                 ? 'border-[#141210]/15 dark:border-[#FAF7F2]/20 text-[#141210] dark:text-[#FAF7F2] hover:border-[#D92B2B]'
                 : 'border-white/25 text-white hover:border-white'
             }`}
@@ -102,9 +144,11 @@ export default function Navbar({ isDark, toggleTheme }) {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
             aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-            className={`md:hidden p-2.5 rounded-full border transition-colors ${
-              scrolled
+            className={`lg:hidden p-2.5 rounded-full border transition-colors ${
+              solid
                 ? 'border-[#141210]/15 dark:border-[#FAF7F2]/20 text-[#141210] dark:text-[#FAF7F2]'
                 : 'border-white/25 text-white'
             }`}
@@ -114,6 +158,13 @@ export default function Navbar({ isDark, toggleTheme }) {
         </div>
       </div>
 
+      {/* Barre de progression de lecture */}
+      <motion.div
+        style={{ scaleX: progress }}
+        className="absolute left-0 right-0 bottom-0 h-[2px] bg-[#D92B2B] origin-left"
+        aria-hidden="true"
+      />
+
       {/* Fluid Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
@@ -122,7 +173,8 @@ export default function Navbar({ isDark, toggleTheme }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="md:hidden overflow-hidden bg-[#FAF7F2] dark:bg-[#0E0D0C] border-b border-[#141210]/10 dark:border-[#FAF7F2]/10"
+            id="mobile-menu"
+            className="lg:hidden overflow-hidden bg-[#FAF7F2] dark:bg-[#0E0D0C] border-b border-[#141210]/10 dark:border-[#FAF7F2]/10"
           >
             <nav className="px-6 py-6 flex flex-col space-y-4">
               {NAV_LINKS.map((link, i) => (
