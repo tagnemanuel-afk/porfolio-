@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
-import { Menu, X, Sun, Moon, MessageCircle } from 'lucide-react';
+import { Menu, X, Sun, Moon, MessageCircle, Download } from 'lucide-react';
 import { STUDIO_INFO } from '../data/plans';
 
 const NAV_LINKS = [
@@ -47,6 +47,29 @@ export default function Navbar({ isDark, toggleTheme }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [mobileOpen]);
 
+  // Bouton « Installer l'app » quand le navigateur le permet
+  const [installPrompt, setInstallPrompt] = useState(null);
+  useEffect(() => {
+    const onPrompt = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onInstalled = () => setInstallPrompt(null);
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice.catch(() => null);
+    setInstallPrompt(null);
+  };
+
   const solid = scrolled || mobileOpen;
 
   return (
@@ -62,7 +85,7 @@ export default function Navbar({ isDark, toggleTheme }) {
         <a href="#accueil" className="flex items-center gap-3 group">
           <div className="w-10 h-10 rounded-full bg-white p-1 shadow-sm border border-[#141210]/10 overflow-hidden flex items-center justify-center shrink-0">
             <img
-              src="/Kidsmile_photography.png"
+              src="/icons/logo-nav.png"
               alt="KidSmiles Photography Logo"
               className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
             />
@@ -127,6 +150,22 @@ export default function Navbar({ isDark, toggleTheme }) {
             <span className="hidden xl:inline">{STUDIO_INFO.whatsappDisplay}</span>
             <span className="xl:hidden">WhatsApp</span>
           </a>
+
+          {installPrompt && (
+            <button
+              type="button"
+              onClick={handleInstall}
+              aria-label="Installer l’application"
+              className={`inline-flex items-center gap-2 p-2.5 sm:px-4 sm:py-2 rounded-full border text-xs font-medium tracking-wide transition-colors ${
+                solid
+                  ? 'border-[#141210]/15 dark:border-[#FAF7F2]/20 text-[#141210] dark:text-[#FAF7F2] hover:border-[#D92B2B]'
+                  : 'border-white/25 text-white hover:border-white'
+              }`}
+            >
+              <Download className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              <span className="hidden sm:inline">Installer l’app</span>
+            </button>
+          )}
 
           <button
             type="button"
