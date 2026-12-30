@@ -1,7 +1,7 @@
 // Service worker : rend le portfolio installable et consultable hors connexion.
-const VERSION = 'v1';
-const SHELL = `araine-shell-${VERSION}`;
-const IMAGES = `araine-images-${VERSION}`;
+const VERSION = 'v2';
+const SHELL = `ariane-shell-${VERSION}`;
+const IMAGES = `ariane-images-${VERSION}`;
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/logo-nav.png'];
 const MAX_IMAGES = 80;
 

@@ -6,7 +6,7 @@ const EASE = [0.22, 1, 0.36, 1];
 const STEPS = [
   {
     title: 'Réservation',
-    text: 'Choisissez une formule, puis fixons ensemble la date par WhatsApp ou email. Studio à Dakar, à Paris ou déplacement possible.',
+    text: 'Choisissez une formule, puis fixons ensemble la date par WhatsApp ou email. Séances à Mulhouse et alentours, sur réservation en semaine et disponibles le week-end. Déplacement possible.',
     image: '/images/WhatsApp%20Image%202026-12-01%20at%2006.56.27%20(3).jpeg',
     alt: 'Enfant formant un cœur avec ses mains',
   },
@@ -18,13 +18,13 @@ const STEPS = [
   },
   {
     title: 'La séance',
-    text: 'Une heure à une heure trente, au rythme de chacun. Une approche ludique et patiente pour des sourires vrais, jamais forcés.',
+    text: 'Au rythme de chacun, sans précipitation. Une approche ludique et patiente pour des sourires vrais, jamais forcés.',
     image: '/images/WhatsApp%20Image%202026-11-30%20at%2007.05.14%20(8).jpeg',
     alt: 'Enfant éclatant de rire en studio',
   },
   {
     title: 'Sélection & retouche',
-    text: 'Vous choisissez vos images sur une planche miniature. Elles sont ensuite retouchées une à une, en couleur et en noir & blanc, et livrées en HD.',
+    text: 'Vous choisissez vos images préférées. Elles sont ensuite retouchées une à une, en couleur et en noir & blanc, et livrées en HD.',
     image: '/images/WhatsApp%20Image%202026-11-30%20at%2007.05.14%20(4).jpeg',
     alt: 'Couple enlacé, alliance en noir et blanc',
   },

@@ -22,7 +22,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('araine-theme');
+      const saved = localStorage.getItem('ariane-theme');
       if (saved === 'dark') {
         setIsDark(true);
         document.documentElement.classList.add('dark');
@@ -37,7 +37,7 @@ export default function App() {
       const next = !prev;
       document.documentElement.classList.toggle('dark', next);
       try {
-        localStorage.setItem('araine-theme', next ? 'dark' : 'light');
+        localStorage.setItem('ariane-theme', next ? 'dark' : 'light');
       } catch {
         // ignore
       }

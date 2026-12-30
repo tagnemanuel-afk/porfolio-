@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, Mail, MapPin, Camera, CheckCircle2, Send } from 'lucide-react';
+import { MessageCircle, Mail, MapPin, Camera, CheckCircle2, Send, CalendarDays } from 'lucide-react';
 import { STUDIO_INFO } from '../data/plans';
 
 export default function Contact({ selectedPlan }) {
@@ -19,14 +19,14 @@ export default function Contact({ selectedPlan }) {
       setForm((prev) => ({
         ...prev,
         plan: selectedPlan,
-        message: `Bonjour Araine Photography,\n\nJe souhaite réserver le ${selectedPlan}. Quelles sont vos disponibilités ?\n\nMerci !`,
+        message: `Bonjour Ariane Photography,\n\nJe souhaite réserver le ${selectedPlan}. Quelles sont vos disponibilités ?\n\nMerci !`,
       }));
     }
   }, [selectedPlan]);
 
   const buildSummary = () =>
     [
-      'Réservation Araine Photography (KidSmiles)',
+      'Réservation Ariane Photography (KidSmiles)',
       '',
       `Nom : ${form.name.trim() || 'Non précisé'}`,
       `Téléphone : ${form.phone.trim() || 'Non précisé'}`,
@@ -130,9 +130,21 @@ export default function Contact({ selectedPlan }) {
               </div>
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C554E] dark:text-neutral-400">
-                  Studio
+                  Zone d’intervention
                 </p>
                 <p className="font-medium text-[#141210] dark:text-white mt-0.5">{STUDIO_INFO.location}</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-4">
+              <div className="p-3 rounded-xl bg-[#16697A]/10 text-[#16697A] dark:text-[#E09F3E] shrink-0">
+                <CalendarDays className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#5C554E] dark:text-neutral-400">
+                  Disponibilités
+                </p>
+                <p className="font-medium text-[#141210] dark:text-white mt-0.5">{STUDIO_INFO.availability}</p>
               </div>
             </div>
 

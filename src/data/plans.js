@@ -11,7 +11,6 @@ export const PLANS = [
       '8 photographies HD retouchées',
       'Langes, accessoires & décors inclus',
       'Portraits parents & fratrie inclus',
-      'Planche miniature pour sélection des photos',
     ],
     accent: '#E09F3E',
     popular: false,
@@ -21,14 +20,13 @@ export const PLANS = [
     badge: '@Kidsmiles_photography',
     name: 'Pack Kids Smiles',
     price: '130 €',
-    subtitle: 'Studio ou extérieur · 1h',
+    subtitle: 'Studio ou extérieur',
     description:
       'Spécial enfants & fratries : rires spontanés, décors studio variés, princesses, petits gentlemen & accessoires.',
     features: [
       '8 photographies HD retouchées',
       '2 tenues & ambiances au choix',
       'Approche ludique et patiente',
-      'Planche miniature pour sélection des photos',
     ],
     accent: '#16697A',
     popular: false,
@@ -38,14 +36,14 @@ export const PLANS = [
     badge: 'Signature Studio',
     name: 'Pack Studio Signature',
     price: '190 €',
-    subtitle: 'Solo ou Famille · 1h30',
+    subtitle: 'Solo ou famille',
     description:
       'Séance portrait ou famille complète en studio : éclairage sculpté, portraits d’art couleur & noir et blanc.',
     features: [
       '10 photographies HD retouchées',
       'Jusqu’à 2 tenues au choix',
       'Traitement Fine Art Couleur & N&B',
-      '1 Tirage d’Art 20×30 cm + planche miniature',
+      '1 tirage d’art 20×30 cm',
     ],
     accent: '#D92B2B',
     popular: true,
@@ -61,8 +59,7 @@ export const PLANS = [
     features: [
       'Séance photo couple, grossesse ou famille',
       'Photos de cérémonie & alliances (sans vidéo)',
-      'Planche miniature pour sélection des photos',
-      'Déplacement studio mobile possible',
+      'Déplacement possible',
     ],
     accent: '#141210',
     popular: false,
@@ -70,13 +67,13 @@ export const PLANS = [
 ];
 
 export const STUDIO_INFO = {
-  brand: 'Araine Photography',
+  brand: 'Ariane Photography',
   studioName: 'KidSmiles Photography',
-  photographer: 'Ariane Camille Chiagam',
+  photographer: 'Ariane Camille',
   whatsappDisplay: '+33 7 67 69 16 87',
   whatsappNumber: '33767691687',
-  senegalPhone: '00221-78-456-10-61',
-  location: 'Cité Ataya Nord Foire, Dakar · Paris & Déplacements',
+  location: 'Mulhouse et alentours · Déplacement possible',
+  availability: 'Sur réservation du lundi au vendredi · Disponible le week-end',
   email: 'kidsmilesphoto@gmail.com',
   instagram: '@Kidsmiles_photography',
 };

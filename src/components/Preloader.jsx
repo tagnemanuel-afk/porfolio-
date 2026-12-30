@@ -31,7 +31,7 @@ export default function Preloader({ onComplete }) {
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="font-mono text-[11px] uppercase tracking-[0.38em] text-[#E09F3E] text-center mb-3"
             >
-              KidSmiles Studio · Dakar &amp; Paris
+              KidSmiles Studio · Mulhouse
             </motion.p>
           </div>
 
@@ -42,7 +42,7 @@ export default function Preloader({ onComplete }) {
               transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="font-serif text-4xl sm:text-6xl md:text-7xl tracking-[0.06em] uppercase font-normal text-center"
             >
-              Araine <span className="italic font-light text-[#D92B2B]">Photography</span>
+              Ariane <span className="italic font-light text-[#D92B2B]">Photography</span>
             </motion.h1>
           </div>
 

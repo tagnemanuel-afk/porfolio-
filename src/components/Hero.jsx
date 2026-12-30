@@ -40,7 +40,7 @@ export default function Hero() {
           transition={{ duration: 1.3, ease: [0.22, 1, 0.36, 1] }}
           src="/images/WhatsApp%20Image%202026-11-30%20at%2007.05.14.jpeg"
           fetchPriority="high"
-          alt="Araine Photography — Portrait d'Art & Parures Traditionnelles"
+          alt="Ariane Photography — Portrait d'Art & Parures Traditionnelles"
           className="w-full h-full object-cover object-center brightness-[0.45] contrast-[1.06]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-[#141210]/45 to-black/50" />
@@ -59,7 +59,7 @@ export default function Hero() {
               transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
               className="font-mono text-xs uppercase tracking-[0.32em] text-[#E09F3E]"
             >
-              Ariane Camille Chiagam · KidSmiles Studio
+              Ariane Photography · Mulhouse et alentours
             </motion.p>
           </div>
 

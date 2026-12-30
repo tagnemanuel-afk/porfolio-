@@ -96,7 +96,7 @@ export default function Navbar({ isDark, toggleTheme }) {
                 solid ? 'text-[#141210] dark:text-[#FAF7F2]' : 'text-white'
               }`}
             >
-              Araine <span className="italic font-normal text-[#D92B2B]">Photography</span>
+              Ariane <span className="italic font-normal text-[#D92B2B]">Photography</span>
             </span>
             <span
               className={`font-mono text-[10px] uppercase tracking-[0.26em] -mt-0.5 transition-colors ${

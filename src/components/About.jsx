@@ -53,9 +53,9 @@ export default function About() {
 
           <div className="space-y-4 text-sm sm:text-base text-[#5C554E] dark:text-neutral-300 font-light leading-relaxed max-w-2xl">
             <p>
-              Fondatrice de <strong className="text-[#141210] dark:text-white font-medium">Araine Photography</strong> et du studio{' '}
-              <strong className="text-[#141210] dark:text-white font-medium">KidSmiles Photography</strong>, j’accompagne les familles entre{' '}
-              <strong className="text-[#141210] dark:text-white font-medium">Dakar</strong> et <strong className="text-[#141210] dark:text-white font-medium">Paris</strong> pour figer les chapitres les plus précieux de la vie.
+              Fondatrice de <strong className="text-[#141210] dark:text-white font-medium">Ariane Photography</strong> et du studio{' '}
+              <strong className="text-[#141210] dark:text-white font-medium">KidSmiles Photography</strong>, j’accompagne les familles à{' '}
+              <strong className="text-[#141210] dark:text-white font-medium">Mulhouse et alentours</strong> pour figer les chapitres les plus précieux de la vie.
             </p>
             <p>
               De la fragilité des premiers jours de naissance aux éclats de rire des enfants, jusqu’aux portraits de famille, de grossesse et de couple, chaque séance est dirigée avec douceur, patience et exigence esthétique.
